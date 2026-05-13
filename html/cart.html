@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - Chocolate Store</title>
+
+    <!-- Cart stylesheet -->
+    <link rel="stylesheet" href="../css/cart.css">
+
+    <!-- Google Material Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+    <!-- Favicon icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon_io/favicon-16x16.png">
+    <link rel="manifest" href="../images/site.webmanifest">
+</head>
+<body>
+
+<!-- Header: store title and cart icon -->
+<header>
+    <h1 id="store">store</h1>
+    <a href="cart.html" id="icon">
+        <span class="material-symbols-outlined">shopping_cart</span>
+        <span id="cartcount">0</span>
+    </a>
+</header>
+
+<!-- Navigation links -->
+<nav>
+    <a href="../index.html"><span class="material-symbols-outlined">home</span></a>
+    <a href="info.html"><span class="material-symbols-outlined">info</span></a>
+    <a href="contect.html"><span class="material-symbols-outlined">contact_support</span></a>
+</nav>
+
+<!-- Back link to main store page -->
+<a href="../index.html" class="back-link">← Back to Store</a>
+
+<!-- Cart container: items are rendered here by JavaScript -->
+<div class="cart-page">
+    <h1>🛒 Your Cart</h1>
+    <div id="cart-contents"></div>
+</div>
+
+<!-- Footer: brand info and copyright -->
+<footer>
+    <section>
+        <p>Handcrafting premium chocolate with ethically sourced cocoa. From bean to bar, we bring the richest flavors straight to your doorstep</p>
+    </section>
+    <section>
+        <p style="text-align: center">&copy; Rana 2026</p>
+    </section>
+    <section>
+        <p>Questions? We are here to help. Reach out to us for bulk orders, gifting, or just to talk chocolate. Your sweetness is our priority</p>
+    </section>
+</footer>
+
+<!-- Cart logic: reads localStorage and builds the cart UI -->
+<script>
+    // Price per item in kr
+    const PRICE = 30;
+
+    // Product image paths relative to html/ folder
+    const productImages = {
+        'KitKat':   '../images/kitkat.jpg',
+        'snickers': '../images/snicker.jpg',
+        'mars':     '../images/marss.jpg'
+    };
+
+    // Get cart array from localStorage
+    function getCart() {
+        return JSON.parse(localStorage.getItem('chocolateCart') || '[]');
+    }
+
+    // Save cart array to localStorage
+    function saveCart(cart) {
+        localStorage.setItem('chocolateCart', JSON.stringify(cart));
+    }
+
+    // Count how many of each product are in the cart
+    function getCartCounts(cart) {
+        const counts = {};
+        cart.forEach(item => {
+            counts[item] = (counts[item] || 0) + 1;
+        });
+        return counts;
+    }
+
+    // Build and display the full cart UI
+    function renderCart() {
+        const cart = getCart();
+        const counts = getCartCounts(cart);
+        const container = document.getElementById('cart-contents');
+
+        // Update cart count in header
+        document.getElementById('cartcount').innerText = cart.length;
+
+        // Show empty state if no items
+        if (cart.length === 0) {
+            container.innerHTML = `
+                <div class="cart-empty">
+                    <span>🍫</span>
+                    Your cart is empty. <a href="../index.html">Go pick some chocolates!</a>
+                </div>`;
+            return;
+        }
+
+        let html = '';
+        let grandTotal = 0;
+
+        // Build a row for each unique product
+        Object.entries(counts).forEach(([product, qty]) => {
+            const itemTotal = qty * PRICE;
+            grandTotal += itemTotal;
+            const img = productImages[product] || '';
+            html += `
+            <div class="cart-item">
+                <div class="cart-item-left">
+                    <img src="${img}" alt="${product}">
+                    <div>
+                        <div class="cart-item-name">${product}</div>
+                        <div class="cart-item-price">${PRICE} kr each</div>
+                    </div>
+                </div>
+                <div class="cart-item-right">
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="changeQty('${product}', -1)">−</button>
+                        <span class="qty-num">${qty}</span>
+                        <button class="qty-btn" onclick="changeQty('${product}', 1)">+</button>
+                    </div>
+                    <div class="item-total">${itemTotal} kr</div>
+                    <button class="remove-btn" onclick="removeProduct('${product}')" title="Remove">
+                        <span class="material-symbols-outlined">delete</span>
+                    </button>
+                </div>
+            </div>`;
+        });
+
+        // Add total, checkout, and clear buttons
+        html += `
+        <div class="cart-summary">
+            <span class="cart-total-label">Total</span>
+            <span class="cart-total-amount">${grandTotal} kr</span>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">Proceed to Checkout ✓</button>
+        <button class="clear-btn" onclick="clearCart()">Clear Cart</button>`;
+
+        container.innerHTML = html;
+    }
+
+    // Increase or decrease quantity of a product
+    function changeQty(product, delta) {
+        let cart = getCart();
+        if (delta === 1) {
+            cart.push(product);
+        } else {
+            const idx = cart.lastIndexOf(product);
+            if (idx !== -1) cart.splice(idx, 1);
+        }
+        saveCart(cart);
+        renderCart();
+    }
+
+    // Remove all instances of a product from the cart
+    function removeProduct(product) {
+        let cart = getCart().filter(item => item !== product);
+        saveCart(cart);
+        renderCart();
+    }
+
+    // Clear the entire cart after confirmation
+    function clearCart() {
+        if (confirm('Clear the entire cart?')) {
+            saveCart([]);
+            renderCart();
+        }
+    }
+
+    // Simulate checkout: thank user and empty the cart
+    function checkout() {
+        alert('Thank you for your order! 🍫');
+        saveCart([]);
+        renderCart();
+    }
+
+    // Render cart on page load
+    renderCart();
+</script>
+
+</body>
+</html>

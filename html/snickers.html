@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snickers - Chocolate Store</title>
+
+    <!-- Snickers product stylesheet -->
+    <link rel="stylesheet" href="../css/snickers.css">
+
+    <!-- Google Material Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+    <!-- Favicon icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon_io/favicon-16x16.png">
+    <link rel="manifest" href="../images/site.webmanifest">
+</head>
+<body>
+
+<!-- Header: store title and cart icon with count -->
+<header>
+    <h1 id="store">store</h1>
+    <a href="cart.html" id="icon">
+        <span class="material-symbols-outlined">shopping_cart</span>
+        <span id="cartcount">0</span>
+        <span id="message"></span>
+    </a>
+</header>
+
+<!-- Navigation links -->
+<nav>
+    <a href="../index.html"><span class="material-symbols-outlined">home</span></a>
+    <a href="info.html"><span class="material-symbols-outlined">info</span></a>
+    <a href="contect.html"><span class="material-symbols-outlined">contact_support</span></a>
+</nav>
+
+<!-- Back link to main store page -->
+<a href="../index.html" class="back-link">← Back to Store</a>
+
+<!-- Product detail: image and info -->
+<div class="product-page">
+    <img class="product-image" src="../images/snicker.jpg" alt="Snickers chocolate bar">
+    <div class="product-info">
+        <h1>Snickers 🍫</h1>
+        <div class="price">30 kr</div>
+        <p>
+            You're not you when you're hungry — grab a Snickers! Packed with roasted peanuts,
+            chewy nougat, and thick caramel, all smothered in milk chocolate.
+            The most satisfying bar you can get.
+        </p>
+        <!-- Product feature list -->
+        <ul>
+            <li>Roasted peanuts</li>
+            <li>Chewy nougat & caramel</li>
+            <li>Milk chocolate coating</li>
+            <li>52.7g per bar</li>
+        </ul>
+        <!-- Add to cart button -->
+        <button onclick="addToCart('snickers')">Add to Cart</button>
+    </div>
+</div>
+
+<!-- Footer: brand info and copyright -->
+<footer>
+    <section>
+        <p>Handcrafting premium chocolate with ethically sourced cocoa. From bean to bar, we bring the richest flavors straight to your doorstep</p>
+    </section>
+    <section>
+        <p style="text-align: center">&copy; Rana 2026</p>
+    </section>
+    <section>
+        <p>Questions? We are here to help. Reach out to us for bulk orders, gifting, or just to talk chocolate. Your sweetness is our priority</p>
+    </section>
+</footer>
+
+<!-- Cart logic: saves to localStorage and updates header count -->
+<script>
+    // Get cart array from localStorage
+    function getCart() {
+        return JSON.parse(localStorage.getItem('chocolateCart') || '[]');
+    }
+
+    // Save cart array to localStorage
+    function saveCart(cart) {
+        localStorage.setItem('chocolateCart', JSON.stringify(cart));
+    }
+
+    // Update the cart count shown in the header
+    function updateCartDisplay() {
+        document.getElementById("cartcount").innerText = getCart().length;
+    }
+
+    // Add product to cart and show brief confirmation message
+    function addToCart(product) {
+        const cart = getCart();
+        cart.push(product);
+        saveCart(cart);
+        updateCartDisplay();
+        document.getElementById("message").innerText = product + " added to cart!";
+        setTimeout(() => {
+            document.getElementById("message").innerText = "";
+        }, 2000);
+    }
+
+    // Show correct count on page load
+    updateCartDisplay();
+</script>
+
+</body>
+</html>
